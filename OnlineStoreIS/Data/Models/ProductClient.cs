@@ -6,6 +6,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace OnlineStoreIS.Data.Models
 {
     [PrimaryKey(nameof(ProductId), nameof(ClientId))]
+    [Index(nameof(ProductId))]
+    [Index(nameof(ClientId))]
     public class ProductClient
     {
         [Required]
@@ -21,5 +23,8 @@ namespace OnlineStoreIS.Data.Models
 
         [ForeignKey(nameof(ClientId))]
         public StoreUser Client { get; set; } = null!;
+
+        [Required]
+        public int Quantity { get; internal set; } = 0;
     }
 }

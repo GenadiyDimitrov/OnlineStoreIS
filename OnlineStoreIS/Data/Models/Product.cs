@@ -6,6 +6,10 @@ using static OnlineStoreIS.Constants.ModelConstants;
 
 namespace OnlineStoreIS.Data.Models
 {
+    [Index(nameof(Id))]
+    [Index(nameof(ProductName))]
+    [Index(nameof(CategoryId))]
+    [Index(nameof(SellerId))]
     public class Product
     {
         [Key]

@@ -10,17 +10,43 @@ using static OnlineStoreIS.Constants.ModelConstants;
 namespace OnlineStoreIS.Controllers
 {
     [Authorize]
-    public class ProductController(IDatabaseProduct databaseProduct, IDatabaseLists databaseLists, IDatabaseProductClient databaseProductClient) : BaseController
+    public class CategoriesController(IDatabaseProduct databaseProduct, IDatabaseLists databaseLists, IDatabaseProductClient databaseProductClient) : BaseController
     {
 
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
+            return View(Array.Empty<BaseProductViewModel>());
+        }
+    }
+    [Authorize]
+    public class OrdersController(IDatabaseProduct databaseProduct, IDatabaseLists databaseLists, IDatabaseProductClient databaseProductClient) : BaseController
+    {
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> Index()
+        {
+            return View(Array.Empty<BaseProductViewModel>());
+        }
+    }
+    [Authorize]
+    public class ProductController(IDatabaseProduct databaseProduct, IDatabaseLists databaseLists, IDatabaseProductClient databaseProductClient) : BaseController
+    {
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> Index(
+    int? categoryId = null,
+    string? sellerId = null,
+    int page = 1)
+        {
             string userId = GetUserId();
 
-            List<ProductViewModel> products = await databaseLists.GetAllProductsAsync(userId);
-            return View(products);
+            var result = await databaseLists.GetAllProductsAsync(userId, categoryId, sellerId, page);
+
+            return View(result);
         }
 
         #region ADD
@@ -79,7 +105,8 @@ namespace OnlineStoreIS.Controllers
                 AddedOn = product.AddedOn.ToLocalTime().ToString(ProductAddedOnDateFormat),
                 HasBought = product.ProductsClients.Any(pc => pc.ClientId == userId && pc.ProductId == product.Id),
                 CategoryName = product.Category.Name,
-                Description = product.Description
+                Description = product.Description,
+                Quantity = 0
             };
 
             return View(model);
@@ -191,9 +218,10 @@ namespace OnlineStoreIS.Controllers
             ProductClient? entity = await databaseProductClient.TryGetTracingProductClientAsync(id, userId);
 
             if (entity == null)
-            {
                 await databaseProductClient.AddNewProductClient(id, userId);
-            }
+            else
+                await databaseProductClient.IncreaseQuantity(entity);
+
             return RedirectToAction(nameof(Index));
         }
         [HttpPost]
@@ -204,10 +232,9 @@ namespace OnlineStoreIS.Controllers
             ProductClient? entity = await databaseProductClient.TryGetTracingProductClientAsync(id, userId);
 
             if (entity == null)
-            {
                 return BadRequest();
-            }
-            await databaseProductClient.RemoveProductClient(entity);
+
+            await databaseProductClient.DecreaseQuantity(entity);
             return RedirectToAction(nameof(Cart));
         }
         #endregion

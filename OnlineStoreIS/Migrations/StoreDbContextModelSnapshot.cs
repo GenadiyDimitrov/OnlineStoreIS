@@ -175,6 +175,10 @@ namespace OnlineStoreIS.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Id");
+
+                    b.HasIndex("Name");
+
                     b.ToTable("Categories");
 
                     b.HasData(
@@ -214,7 +218,7 @@ namespace OnlineStoreIS.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("AddedOn")
+                    b.Property<DateTimeOffset>("AddedOn")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("When the product is added");
 
@@ -255,6 +259,10 @@ namespace OnlineStoreIS.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("Id");
+
+                    b.HasIndex("ProductName");
+
                     b.HasIndex("SellerId");
 
                     b.ToTable("Products");
@@ -270,9 +278,14 @@ namespace OnlineStoreIS.Migrations
                         .HasColumnType("text")
                         .HasComment("Client identifier");
 
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
                     b.HasKey("ProductId", "ClientId");
 
                     b.HasIndex("ClientId");
+
+                    b.HasIndex("ProductId");
 
                     b.ToTable("ProductsClients");
                 });

@@ -49,7 +49,7 @@ public class Program
         {
 
             using var scope = app.Services.CreateScope();
-            await IdentitySeeder.SeedAsync(scope.ServiceProvider, builder.Configuration);
+            await DatabaseSeeder.SeedDatabaseAsync(scope, builder.Configuration);
         }
         else
         {

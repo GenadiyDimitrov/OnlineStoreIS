@@ -7,6 +7,7 @@ namespace OnlineStoreIS.Services.Interfaces
         Task<ProductClient?> TryGetTracingProductClientAsync(int id, string userId);
 
         Task AddNewProductClient(int id, string userId);
-        Task RemoveProductClient(ProductClient entity);
+        Task IncreaseQuantity(ProductClient entity);
+        Task DecreaseQuantity(ProductClient entity);
     }
 }

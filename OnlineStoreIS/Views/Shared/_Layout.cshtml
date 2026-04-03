@@ -1,7 +1,9 @@
 ﻿@using OnlineStoreIS.Helpers
 @{
-    bool canAdd = User.IsInRole(RoleNames.Administrators)
-    || User.IsInRole(RoleNames.Sellers);
+    bool authenticated = User.Identity?.IsAuthenticated ?? false;
+    bool canAdd = authenticated && (
+        User.IsInRole(RoleNames.Administrators)
+        || User.IsInRole(RoleNames.Sellers));
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -18,7 +20,7 @@
     <header>
         <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
             <div class="container-fluid">
-                @if (User?.Identity?.IsAuthenticated ?? false)
+                @if (authenticated)
                 {
                     <a class="navbar-brand" asp-controller="Product" asp-action="Index">
                         OnlineStoreIS
@@ -39,37 +41,28 @@
                 <div class="collapse navbar-collapse" id="navbarColor02">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            @if (User?.Identity?.IsAuthenticated ?? false)
-                            {
-                                <a class="nav-link active" asp-controller="Product" asp-action="Index">
-                                    Home
-                                    <span class="visually-hidden">(current)</span>
-                                </a>
-                            }
-                            else
-                            {
-                                <a class="nav-link active" asp-controller="Home" asp-action="Index">
-                                    Home
-                                    <span class="visually-hidden">(current)</span>
-                                </a>
-                            }
+                            <a class="nav-link active" asp-controller="Product" asp-action="Index">
+                                Products
+                                <span class="visually-hidden">(current)</span>
+                            </a>
                         </li>
-                        @if (User?.Identity?.IsAuthenticated ?? false)
+                        @if (canAdd)
                         {
-                            if (canAdd)
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-light" asp-controller="Product" asp-action="Add">Add</a>
-                                </li>
-                            }
-                            <li class="nav-item">
-                                <a class="nav-link text-light" asp-controller="Product" asp-action="Cart">Cart</a>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Manage</a>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" asp-controller="Product" asp-action="Add">Add Products</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" asp-controller="Categories" asp-action="Index">Categories</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" asp-controller="Orders" asp-action="Index">Orders</a>
+                                </div>
                             </li>
                         }
-                        else
+                        else if (authenticated)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-light" asp-controller="Product" asp-action="Index">Product List</a>
+                                <a class="nav-link text-light" asp-controller="Product" asp-action="Cart">Cart</a>
                             </li>
                         }
                     </ul>
@@ -88,13 +81,13 @@
         <div class="container">
             &copy; @{
             var currentYear = DateTime.Now.Year;
-            if (currentYear == 2024)
+            if (currentYear == 2026)
             {
                 @currentYear
             }
             else
             {
-                @:2024 - @(DateTime.Now.Year)
+                @:2026 - @(DateTime.Now.Year)
             }
         }
         - OnlineStoreIS

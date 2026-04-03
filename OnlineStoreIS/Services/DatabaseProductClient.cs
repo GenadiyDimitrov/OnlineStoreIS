@@ -23,9 +23,19 @@ namespace OnlineStoreIS.Services
             await context.SaveChangesAsync();
         }
 
-        public async Task RemoveProductClient(ProductClient entity)
+        public async Task IncreaseQuantity(ProductClient entity)
         {
-            context.ProductsClients.Remove(entity);
+            entity.Quantity++;
+            await context.SaveChangesAsync();
+        }
+
+        public async Task DecreaseQuantity(ProductClient entity)
+        {
+            var newQuantity = entity.Quantity - 1;
+            if (newQuantity < 0)
+                context.ProductsClients.Remove(entity);
+            else
+                entity.Quantity = newQuantity;
             await context.SaveChangesAsync();
         }
     }
