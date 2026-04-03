@@ -205,7 +205,7 @@ namespace OnlineStoreIS.Controllers
             return View(products);
         }
         [HttpPost]
-        public async Task<IActionResult> AddToCart(int id)
+        public async Task<IActionResult> AddToCart(int id,bool isCart = false)
         {
             bool isAvailable = await databaseProduct.ContainsProductIdAsync(id);
 
@@ -221,6 +221,8 @@ namespace OnlineStoreIS.Controllers
                 await databaseProductClient.AddNewProductClient(id, userId);
             else
                 await databaseProductClient.IncreaseQuantity(entity);
+
+            if(isCart) return RedirectToAction(nameof(Cart));
 
             return RedirectToAction(nameof(Index));
         }

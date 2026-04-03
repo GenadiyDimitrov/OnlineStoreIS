@@ -1,15 +1,20 @@
 ﻿@model IEnumerable<BaseProductViewModel>
 @{
     ViewData["Title"] = "Cart";
+    decimal sum = 0;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3" style="margin-top: 20px;">
     <h2>@ViewData["Title"]</h2>
 </div>
 <hr />
-
-@foreach (var product in Model)
+@* Table ? *@
+@foreach (var product in Model.OrderBy(p => p.ProductName))
 {
+    
+    decimal currentPrice = product.Price * product.Quantity;
+    sum += currentPrice;
+    
     <div class="row align-items-center mb-4 py-3" style="border-bottom: 1px solid #ccc;">
         <div class="col-md-2 text-center">
             @if (!string.IsNullOrEmpty(product.ImageUrl))
@@ -21,22 +26,52 @@
                 <img src="~/img/no-image-available-02.jpg" class="img-fluid" style="max-height: 100px; object-fit: contain;" alt="No Image Available" />
             }
         </div>
-        <div class="col-md-4 text-start">
+        <div class="col-md-3 text-start">
             <h5 class="mb-0">@product.ProductName</h5>
         </div>
         <div class="col-md-2 text-start">
             <h5 class="mb-0">@product.Price.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("fr-FR"))</h5>
         </div>
-        <div class="col-md-4 text-end">
-            <form asp-controller="Product" asp-action="RemoveFromCart" asp-route-id="@product.Id" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">@(product.Quantity == 1 ? "Remove" : "-")</button>
-            </form>
-            <h5 class="mb-0">@product.Quantity</h5>
-            <form asp-controller="Product" asp-action="AddToCart" method="post" class="w-50">
-                <input type="hidden" name="id" value="@product.Id" />
-                <button type="submit" class="btn btn-success w-100">+</button>
-            </form>
+        <div class="col-md-2 text-end">
+            <div class="d-flex align-items-center justify-content-end gap-2">
+
+                <form asp-controller="Product" asp-action="RemoveFromCart" asp-route-id="@product.Id" method="post" class="m-0">
+                    <button type="submit"
+                            class="btn btn-danger px-3">
+                        @(product.Quantity == 1 ? "Remove" : "-")
+                    </button>
+                </form>
+
+                <h5 class="mb-0 text-center" style="min-width: 30px;">
+                    @product.Quantity
+                </h5>
+
+                <form asp-controller="Product" asp-action="AddToCart" method="post" class="m-0">
+                    <input type="hidden" name="id" value="@product.Id" />
+                    <input type="hidden" name="isCart" value="true" />
+                    <button type="submit" class="btn btn-success btn-square">
+                        +
+                    </button>
+                </form>
+
+            </div>
+        </div>
+        <div class="col-md-2 text-start">
+            <h5 class="mb-0">@currentPrice.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("fr-FR"))</h5>
         </div>
 
     </div>
 }
+<div class="row align-items-center mb-4 py-3" style="border-bottom: 1px solid #ccc;">
+    <div class="d-flex align-items-center justify-content-end gap-2">
+        <form asp-controller="Orders" asp-action="Place" method="post" class="m-0">
+            <input type="hidden" name="products" value="@Model" />
+            <button type="submit" class="btn btn-success btn-square">
+                Place an order
+            </button>
+        </form>
+        <div class="col-md-3 text-start">
+            <h5 class="mb-0">@sum.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("fr-FR"))</h5>
+        </div>
+    </div>
+</div>

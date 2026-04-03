@@ -18,7 +18,8 @@ namespace OnlineStoreIS.Services
             await context.ProductsClients.AddAsync(new()
             {
                 ClientId = userId,
-                ProductId = id
+                ProductId = id,
+                Quantity = 1
             });
             await context.SaveChangesAsync();
         }
@@ -32,7 +33,7 @@ namespace OnlineStoreIS.Services
         public async Task DecreaseQuantity(ProductClient entity)
         {
             var newQuantity = entity.Quantity - 1;
-            if (newQuantity < 0)
+            if (newQuantity <= 0)
                 context.ProductsClients.Remove(entity);
             else
                 entity.Quantity = newQuantity;
