@@ -21,6 +21,8 @@ public class Program
         builder.Services.AddSession();
         builder.Services.AddScoped<IDatabaseLists, DatabaseLists>();
         builder.Services.AddScoped<IDatabaseProduct, DatabaseProduct>();
+        builder.Services.AddScoped<IDatabaseCategory, DatabaseCategory>();
+        builder.Services.AddScoped<IDatabaseOrders, DatabaseOrders>();
         builder.Services.AddScoped<IDatabaseProductClient, DatabaseProductClient>();
         builder.Services.AddDefaultIdentity<StoreUser>(IdentityRequirements.Configure)
             .AddRoles<IdentityRole>()

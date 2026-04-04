@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
 
 namespace OnlineStoreIS.Helpers;
-
 public static class SessionExtensions
 {
     public static void SetObject(this ISession session, string key, object value)

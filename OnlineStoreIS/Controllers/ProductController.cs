@@ -1,36 +1,17 @@
-﻿using OnlineStoreIS.Data.Models;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
+using OnlineStoreIS.Data.Models;
+using OnlineStoreIS.Helpers;
 using OnlineStoreIS.Models;
 using OnlineStoreIS.Services;
 using OnlineStoreIS.Services.Interfaces;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using System.Globalization;
 using static OnlineStoreIS.Constants.ModelConstants;
 
 namespace OnlineStoreIS.Controllers
 {
-    [Authorize]
-    public class CategoriesController(IDatabaseProduct databaseProduct, IDatabaseLists databaseLists, IDatabaseProductClient databaseProductClient) : BaseController
-    {
-
-        [HttpGet]
-        [AllowAnonymous]
-        public async Task<IActionResult> Index()
-        {
-            return View(Array.Empty<BaseProductViewModel>());
-        }
-    }
-    [Authorize]
-    public class OrdersController(IDatabaseProduct databaseProduct, IDatabaseLists databaseLists, IDatabaseProductClient databaseProductClient) : BaseController
-    {
-
-        [HttpGet]
-        [AllowAnonymous]
-        public async Task<IActionResult> Index()
-        {
-            return View(Array.Empty<BaseProductViewModel>());
-        }
-    }
     [Authorize]
     public class ProductController(IDatabaseProduct databaseProduct, IDatabaseLists databaseLists, IDatabaseProductClient databaseProductClient) : BaseController
     {
@@ -53,6 +34,9 @@ namespace OnlineStoreIS.Controllers
         [HttpGet]
         public async Task<IActionResult> Add()
         {
+            if (!User.IsEditor)
+                return RedirectToAction(nameof(Index));
+
             ProductAddViewModel model = new()
             {
                 Categories = await databaseLists.GetCategoriesAsync()
@@ -63,6 +47,9 @@ namespace OnlineStoreIS.Controllers
         [HttpPost]
         public async Task<IActionResult> Add(ProductAddViewModel model)
         {
+            if (!User.IsEditor)
+                return RedirectToAction(nameof(Index));
+
             if (!ModelState.IsValid)
             {
                 return RedirectToAction(nameof(Add));
@@ -116,6 +103,9 @@ namespace OnlineStoreIS.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit([FromRoute] int id)
         {
+            if (!User.IsEditor)
+                return RedirectToAction(nameof(Index));
+
             Product? product = await databaseProduct.TryGetProductByIdAsync(id);
             if (product == null)
             {
@@ -139,6 +129,9 @@ namespace OnlineStoreIS.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(ProductEditViewModel model)
         {
+            if (!User.IsEditor)
+                return RedirectToAction(nameof(Index));
+
             if (!ModelState.IsValid)
             {
                 return RedirectToAction(nameof(Edit), new { id = model.Id });
@@ -163,6 +156,9 @@ namespace OnlineStoreIS.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
+            if (!User.IsEditor)
+                return RedirectToAction(nameof(Index));
+
             Product? product = await databaseProduct.TryGetProductByIdAsync(id);
             if (product == null)
             {
@@ -181,6 +177,9 @@ namespace OnlineStoreIS.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(ProductDeleteBaseViewModel model)
         {
+            if (!User.IsEditor)
+                return RedirectToAction(nameof(Index));
+
             if (!ModelState.IsValid)
             {
                 return RedirectToAction(nameof(Delete), new { id = model.Id });
@@ -205,7 +204,7 @@ namespace OnlineStoreIS.Controllers
             return View(products);
         }
         [HttpPost]
-        public async Task<IActionResult> AddToCart(int id,bool isCart = false)
+        public async Task<IActionResult> AddToCart(int id, bool isCart = false)
         {
             bool isAvailable = await databaseProduct.ContainsProductIdAsync(id);
 
@@ -222,7 +221,7 @@ namespace OnlineStoreIS.Controllers
             else
                 await databaseProductClient.IncreaseQuantity(entity);
 
-            if(isCart) return RedirectToAction(nameof(Cart));
+            if (isCart) return RedirectToAction(nameof(Cart));
 
             return RedirectToAction(nameof(Index));
         }

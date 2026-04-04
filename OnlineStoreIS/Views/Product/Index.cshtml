@@ -2,8 +2,6 @@
 @model ProductPageViewModel
 @{
     ViewData["Title"] = "Products List";
-    bool canAdd = User.IsInRole(RoleNames.Administrators)
-    || User.IsInRole(RoleNames.Sellers);
 
     var categories = Model.Categories;
     var sellers = Model.Sellers;
@@ -62,7 +60,7 @@
                 <button type="submit" class="btn btn-outline-primary">Filter</button>
                 <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">Clear</a>
 
-                @if (canAdd)
+                @if (User.IsEditor)
                 {
                     <a asp-controller="Product" asp-action="Add" class="btn btn-primary ms-auto">
                         <i class="fas fa-plus"></i> Add Product
@@ -95,18 +93,21 @@
                         </p>
 
                         <div class="d-flex justify-content-between mt-auto">
-                            @if (User?.Identity?.IsAuthenticated == true && !product.IsSeller && !product.HasBought)
+                            @if (User.Identity?.IsAuthenticated == true)
                             {
                                 <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="btn btn-info me-2 w-50">Details</a>
 
-                                <form asp-controller="Product" asp-action="AddToCart" method="post" class="w-50">
-                                    <input type="hidden" name="id" value="@product.Id" />
-                                    <button type="submit" class="btn btn-success w-100">Buy</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="btn btn-info w-100">Details</a>
+                                if (User.IsAdmin || product.IsSeller)
+                                {
+                                    <a asp-controller="Product" asp-action="Delete" asp-route-id="@product.Id" class="btn btn-danger w-100">Delete</a>
+                                }
+                                else if (!User.IsEditor)
+                                {
+                                    <form asp-controller="Product" asp-action="AddToCart" method="post" class="w-50">
+                                        <input type="hidden" name="id" value="@product.Id" />
+                                        <button type="submit" class="btn btn-success w-100">Buy</button>
+                                    </form>
+                                }
                             }
                         </div>
                     </div>
