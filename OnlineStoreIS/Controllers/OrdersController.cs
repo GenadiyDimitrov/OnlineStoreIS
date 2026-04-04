@@ -35,8 +35,8 @@ namespace OnlineStoreIS.Controllers
                 || string.IsNullOrWhiteSpace(user.PhoneNumber)
                 || string.IsNullOrWhiteSpace(user.Fullname))
             {
-                // show message in view
-                return RedirectToAction(nameof(Index));
+                TempData["Error"] = "Order Not placed! Check Account details. Need Address/Phone/Fullname";
+                return RedirectToAction(nameof(ProductController.Cart), "Product");
             }
 
             List<ProductClient> products = await databaseLists.GetTrackingCartAsync(user.Id);

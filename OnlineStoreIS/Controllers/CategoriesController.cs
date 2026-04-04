@@ -13,7 +13,7 @@ namespace OnlineStoreIS.Controllers
         public async Task<IActionResult> Index()
         {
             if (!User.IsAdmin)
-                return RedirectToAction(nameof(ProductController.Index), nameof(ProductController));
+                return RedirectToAction(nameof(ProductController.Index), "Product");
 
             return View(await databaseLists.GetCategoriesAsync());
         }
@@ -21,7 +21,7 @@ namespace OnlineStoreIS.Controllers
         public async Task<IActionResult> Update(int id, string name)
         {
             if (!User.IsAdmin)
-                return RedirectToAction(nameof(ProductController.Index), nameof(ProductController));
+                return RedirectToAction(nameof(ProductController.Index), "Product");
 
             Category? category = await databaseCategory.TryGetTracingCategoryAsync(id);
             if (category is null)
@@ -36,7 +36,7 @@ namespace OnlineStoreIS.Controllers
         public async Task<IActionResult> Add(string name)
         {
             if (!User.IsAdmin)
-                return RedirectToAction(nameof(ProductController.Index), nameof(ProductController));
+                return RedirectToAction(nameof(ProductController.Index), "Product");
 
             if (await databaseCategory.ContainsCategoryNameAsync(name))
                 return BadRequest();
@@ -50,7 +50,7 @@ namespace OnlineStoreIS.Controllers
         public async Task<IActionResult> Remove(int id)
         {
             if (!User.IsAdmin)
-                return RedirectToAction(nameof(ProductController.Index), nameof(ProductController));
+                return RedirectToAction(nameof(ProductController.Index), "Product");
 
             Category? category = await databaseCategory.TryGetTracingCategoryAsync(id);
             if (category is null)

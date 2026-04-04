@@ -2,11 +2,19 @@
 @{
     ViewData["Title"] = "Cart";
     decimal sum = 0;
+    var error = TempData["Error"]?.ToString();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3" style="margin-top: 20px;">
     <h2>@ViewData["Title"]</h2>
 </div>
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="d-flex justify-content-between align-items-center mb-3" style="margin-top: 20px;">
+        <h5 class="text-danger">@error</h5>
+    </div>
+}
+
 <hr />
 @* Table ? *@
 @foreach (var product in Model.OrderBy(p => p.ProductName))
