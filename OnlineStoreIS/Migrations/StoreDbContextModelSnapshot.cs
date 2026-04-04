@@ -209,6 +209,58 @@ namespace OnlineStoreIS.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OnlineStoreIS.Data.Models.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasComment("Order unique indentifier");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("AddedOn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("When the order is made");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasComment("Clients address when order was made");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasComment("Client identifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasComment("Clients name when order was made");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasComment("Clients phone when order was made");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric")
+                        .HasComment("Price for the whole order");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasComment("Status of order");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("Id");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Orders");
+                });
+
             modelBuilder.Entity("OnlineStoreIS.Data.Models.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -272,7 +324,7 @@ namespace OnlineStoreIS.Migrations
                 {
                     b.Property<int>("ProductId")
                         .HasColumnType("integer")
-                        .HasComment("Category identifier");
+                        .HasComment("Product identifier");
 
                     b.Property<string>("ClientId")
                         .HasColumnType("text")
@@ -288,6 +340,28 @@ namespace OnlineStoreIS.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("ProductsClients");
+                });
+
+            modelBuilder.Entity("OnlineStoreIS.Data.Models.ProductOrder", b =>
+                {
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasComment("Product identifier");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer")
+                        .HasComment("Order identifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductId", "OrderId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductsOrder");
                 });
 
             modelBuilder.Entity("OnlineStoreIS.Data.StoreUser", b =>
@@ -413,6 +487,17 @@ namespace OnlineStoreIS.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OnlineStoreIS.Data.Models.Order", b =>
+                {
+                    b.HasOne("OnlineStoreIS.Data.StoreUser", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+                });
+
             modelBuilder.Entity("OnlineStoreIS.Data.Models.Product", b =>
                 {
                     b.HasOne("OnlineStoreIS.Data.Models.Category", "Category")
@@ -451,9 +536,33 @@ namespace OnlineStoreIS.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("OnlineStoreIS.Data.Models.ProductOrder", b =>
+                {
+                    b.HasOne("OnlineStoreIS.Data.Models.Order", "Order")
+                        .WithMany("ProductsOrders")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OnlineStoreIS.Data.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("OnlineStoreIS.Data.Models.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("OnlineStoreIS.Data.Models.Order", b =>
+                {
+                    b.Navigation("ProductsOrders");
                 });
 
             modelBuilder.Entity("OnlineStoreIS.Data.Models.Product", b =>

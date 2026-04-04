@@ -10,7 +10,6 @@ namespace OnlineStoreIS.Controllers
     public class CategoriesController(IDatabaseCategory databaseCategory, IDatabaseLists databaseLists) : BaseController
     {
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             if (!User.IsAdmin)

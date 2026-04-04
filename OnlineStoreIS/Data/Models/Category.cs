@@ -4,6 +4,8 @@ using static OnlineStoreIS.Constants.ModelConstants;
 
 namespace OnlineStoreIS.Data.Models
 {
+
+
     [Index(nameof(Id))]
     [Index(nameof(Name))]
     public class Category

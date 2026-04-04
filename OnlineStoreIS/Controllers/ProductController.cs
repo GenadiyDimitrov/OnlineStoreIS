@@ -65,7 +65,7 @@ namespace OnlineStoreIS.Controllers
             }
 
             string userId = GetUserId();
-            await databaseProduct.AddNewProduct(userId, model);
+            await databaseProduct.AddNewProductAsync(userId, model);
 
             return RedirectToAction(nameof(Index));
         }
@@ -189,7 +189,7 @@ namespace OnlineStoreIS.Controllers
             {
                 return BadRequest();
             }
-            await databaseProduct.DeleteProduct(product);
+            await databaseProduct.DeleteProductAsync(product);
 
             return RedirectToAction(nameof(Index));
         }
@@ -217,16 +217,16 @@ namespace OnlineStoreIS.Controllers
             ProductClient? entity = await databaseProductClient.TryGetTracingProductClientAsync(id, userId);
 
             if (entity == null)
-                await databaseProductClient.AddNewProductClient(id, userId);
+                await databaseProductClient.AddNewProductClientAsync(id, userId);
             else
-                await databaseProductClient.IncreaseQuantity(entity);
+                await databaseProductClient.IncreaseQuantityAsync(entity);
 
             if (isCart) return RedirectToAction(nameof(Cart));
 
             return RedirectToAction(nameof(Index));
         }
         [HttpPost]
-        public async Task<IActionResult> RemoveFromCart(int id)
+        public async Task<IActionResult> RemoveFromCart(int id, bool all = false)
         {
             string userId = GetUserId();
 
@@ -234,8 +234,11 @@ namespace OnlineStoreIS.Controllers
 
             if (entity == null)
                 return BadRequest();
+            if (all)
+                await databaseProductClient.RemoveProductAsync(entity);
+            else
+                await databaseProductClient.DecreaseQuantityAsync(entity);
 
-            await databaseProductClient.DecreaseQuantity(entity);
             return RedirectToAction(nameof(Cart));
         }
         #endregion

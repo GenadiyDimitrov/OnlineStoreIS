@@ -1,5 +1,7 @@
-﻿using OnlineStoreIS.Data.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using OnlineStoreIS.Data.Models;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Configuration;
 using static OnlineStoreIS.Constants.ModelConstants;
 

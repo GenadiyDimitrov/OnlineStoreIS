@@ -11,7 +11,7 @@ namespace OnlineStoreIS.Data.Models
     public class ProductClient
     {
         [Required]
-        [Comment("Category identifier")]
+        [Comment("Product identifier")]
         public int ProductId { get; set; }
 
         [ForeignKey(nameof(ProductId))]

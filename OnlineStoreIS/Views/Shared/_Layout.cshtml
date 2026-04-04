@@ -1,9 +1,6 @@
 ﻿@using OnlineStoreIS.Helpers
 @{
     bool authenticated = User.Identity?.IsAuthenticated ?? false;
-    bool canAdd = authenticated && (
-        User.IsInRole(RoleNames.Administrators)
-        || User.IsInRole(RoleNames.Sellers));
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -20,24 +17,10 @@
     <header>
         <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
             <div class="container-fluid">
-                @if (authenticated)
-                {
-                    <a class="navbar-brand" asp-controller="Product" asp-action="Index">
-                        OnlineStoreIS
-                        <span class="visually-hidden">(current)</span>
-                    </a>
-                }
-                else
-                {
-                    <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                        OnlineStoreIS
-                        <span class="visually-hidden">(current)</span>
-                    </a>
-                }
-                
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor02" aria-controls="navbarColor02" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    OnlineStoreIS
+                    <span class="visually-hidden">(current)</span>
+                </a>
                 <div class="collapse navbar-collapse" id="navbarColor02">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
@@ -46,7 +29,7 @@
                                 <span class="visually-hidden">(current)</span>
                             </a>
                         </li>
-                        @if (canAdd)
+                        @if (User.IsAdmin)
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Manage</a>
@@ -59,10 +42,19 @@
                                 </div>
                             </li>
                         }
+                        else if (User.IsEditor)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-light" asp-controller="Product" asp-action="Add">Add Products</a>
+                            </li>
+                        }
                         else if (authenticated)
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-light" asp-controller="Product" asp-action="Cart">Cart</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-light" asp-controller="Orders" asp-action="Index">Orders</a>
                             </li>
                         }
                     </ul>

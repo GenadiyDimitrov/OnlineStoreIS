@@ -105,7 +105,7 @@
                                 {
                                     <form asp-controller="Product" asp-action="AddToCart" method="post" class="w-50">
                                         <input type="hidden" name="id" value="@product.Id" />
-                                        <button type="submit" class="btn btn-success w-100">Buy</button>
+                                        <button type="submit" class="btn btn-success w-100">@(@product.HasBought ? "+" : "Buy")</button>
                                     </form>
                                 }
                             }

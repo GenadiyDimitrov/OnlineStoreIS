@@ -8,10 +8,6 @@ namespace OnlineStoreIS.Controllers
     {
         public IActionResult Index()
         {
-            if (User?.Identity?.IsAuthenticated ?? false)
-            {
-                return RedirectToAction("Index", "Product");
-            }
             return View();
         }
 

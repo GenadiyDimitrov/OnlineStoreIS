@@ -11,8 +11,8 @@ namespace OnlineStoreIS.Services.Interfaces
         Task<Product?> TryGetProductByIdAsync(int id);
         Task<Product?> TryGetTracingProductAsync(int id);
 
-        Task AddNewProduct(string userId, ProductAddViewModel model);
-        Task DeleteProduct(Product product);
+        Task AddNewProductAsync(string userId, ProductAddViewModel model);
+        Task DeleteProductAsync(Product product);
         Task EditProductAsync(ProductEditViewModel model, Product product);
     }
 }

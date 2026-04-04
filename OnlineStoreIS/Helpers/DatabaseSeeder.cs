@@ -8,6 +8,9 @@ namespace OnlineStoreIS.Helpers;
 
 public static class DatabaseSeeder
 {
+    private const int numberOfSeededUsers = 2;
+    private const int numberOfSeededSellers = 4;
+    private const int numberOfSeededProducts = 40;
     public static async Task SeedDatabaseAsync(IServiceScope scope, IConfiguration configuration)
     {
         var services = scope.ServiceProvider;
@@ -49,7 +52,7 @@ public static class DatabaseSeeder
         }
 
         //Add Test Users
-        for (int i = 0; i < 5; i++)
+        for (int i = 1; i <= numberOfSeededUsers; i++)
         {
             var userUsername = $"user{i}";
             var storeUser = await userManager.FindByNameAsync(userUsername);
@@ -65,7 +68,7 @@ public static class DatabaseSeeder
             await userManager.AddToRoleAsync(storeUser, RoleNames.Customers);
         }
         //Add Test Sellers
-        for (int i = 0; i < 15; i++)
+        for (int i = 1; i <= numberOfSeededSellers; i++)
         {
             var sellerUsername = $"seller{i}";
             var storeUser = await userManager.FindByNameAsync(sellerUsername);
@@ -102,30 +105,32 @@ public static class DatabaseSeeder
 
         if (categories.Count <= 0) return;
 
-        int categoriesCount = categories.Count - 1;
-        int sellersCount = sellers.Count - 1;
-
         var rng = new Random();
         List<Product> products = [];
-        for (int i = 0; i < 500; i++)
+        for (int i = 1; i <= numberOfSeededProducts; i++)
         {
-            var category = categories[rng.Next(categoriesCount)];
-            var seller = sellers[rng.Next(sellersCount)];
+            string name = $"Test_{i}";
+            if (itemKeys.Contains(name)) continue;
+            var category = categories[rng.Next(categories.Count)];
+            var seller = sellers[rng.Next(sellers.Count)];
             decimal price = rng.Next(199, 9999) / 100m;
             products.Add(new()
             {
                 AddedOn = DateTimeOffset.UtcNow,
                 CategoryId = category.Id,
-                Description = 
+                Description =
                 $"Name: Test #{i}{Environment.NewLine}" +
                 $"Seller: {seller.Fullname}{Environment.NewLine}" +
                 $"Category: {category.Name}",
                 ImageUrl = "",
                 Price = price,
-                ProductName = $"Test_{i}",
+                ProductName = name,
                 SellerId = seller.Id
             });
         }
+        if (products.Count == 0) return;
+
+        Console.WriteLine("Seeded - {0} products", products.Count);
         await context.Products.AddRangeAsync(products);
         await context.SaveChangesAsync();
     }

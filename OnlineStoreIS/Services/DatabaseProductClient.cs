@@ -13,7 +13,7 @@ namespace OnlineStoreIS.Services
                   .Where(p => p.ProductId == id && p.ClientId == userId)
                   .FirstOrDefaultAsync();
         }
-        public async Task AddNewProductClient(int id, string userId)
+        public async Task AddNewProductClientAsync(int id, string userId)
         {
             await context.ProductsClients.AddAsync(new()
             {
@@ -24,19 +24,25 @@ namespace OnlineStoreIS.Services
             await context.SaveChangesAsync();
         }
 
-        public async Task IncreaseQuantity(ProductClient entity)
+        public async Task IncreaseQuantityAsync(ProductClient entity)
         {
             entity.Quantity++;
             await context.SaveChangesAsync();
         }
 
-        public async Task DecreaseQuantity(ProductClient entity)
+        public async Task DecreaseQuantityAsync(ProductClient entity)
         {
             var newQuantity = entity.Quantity - 1;
             if (newQuantity <= 0)
                 context.ProductsClients.Remove(entity);
             else
                 entity.Quantity = newQuantity;
+            await context.SaveChangesAsync();
+        }
+
+        public async Task RemoveProductAsync(ProductClient entity)
+        {
+            context.ProductsClients.Remove(entity);
             await context.SaveChangesAsync();
         }
     }

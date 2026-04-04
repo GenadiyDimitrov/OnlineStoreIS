@@ -19,6 +19,15 @@ namespace OnlineStoreIS.Services
         public async Task<IEnumerable<SellerData>> GetSellersAsync() => (await userManager.GetUsersInRoleAsync(RoleNames.Sellers))
             .Where(s => !string.IsNullOrWhiteSpace(s.Fullname))
             .Select(s => new SellerData(s.Id, s.Fullname!));
+        public async Task<List<ProductClient>> GetTrackingCartAsync(string userId)
+        {
+            return await context.ProductsClients
+                .Where(pc => pc.ClientId == userId)
+                .Include(pc => pc.Product)
+                .AsNoTracking()
+                .Where(pc => !pc.Product.IsDeleted)
+                .ToListAsync();
+        }
         public async Task<List<BaseProductViewModel>> GetCartAsync(string userId)
         {
             return await context.ProductsClients
@@ -36,6 +45,20 @@ namespace OnlineStoreIS.Services
                     Quantity = pc.Quantity
                 })
                 .ToListAsync();
+        }
+        public async Task<List<Order>> GetOrdersAsync(string? userId = null)
+        {
+            var query = context.Orders
+             .AsNoTracking();
+            if (userId != null)
+                return await query
+                    .Where(o => o.ClientId == userId)
+                    .ToListAsync();
+
+
+            return await query
+             .Include(o => o.Client)
+             .ToListAsync();
         }
 
         public async Task<ProductPageViewModel> GetAllProductsAsync(

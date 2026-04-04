@@ -34,10 +34,18 @@
         </div>
         <div class="col-md-2 text-end">
             <div class="d-flex align-items-center justify-content-end gap-2">
+                @if (product.Quantity > 1)
+                {
+                    <form asp-controller="Product" asp-action="RemoveFromCart" asp-route-id="@product.Id" asp-route-all="true" method="post" class="m-0">
+                        <button type="submit" class="btn btn-danger px-3">
+                            Remove
+                        </button>
+                    </form>
 
+                }
+                
                 <form asp-controller="Product" asp-action="RemoveFromCart" asp-route-id="@product.Id" method="post" class="m-0">
-                    <button type="submit"
-                            class="btn btn-danger px-3">
+                    <button type="submit" class="btn btn-danger px-3">
                         @(product.Quantity == 1 ? "Remove" : "-")
                     </button>
                 </form>
@@ -62,16 +70,18 @@
 
     </div>
 }
-<div class="row align-items-center mb-4 py-3" style="border-bottom: 1px solid #ccc;">
-    <div class="d-flex align-items-center justify-content-end gap-2">
-        <form asp-controller="Orders" asp-action="Place" method="post" class="m-0">
-            <input type="hidden" name="products" value="@Model" />
-            <button type="submit" class="btn btn-success btn-square">
-                Place an order
-            </button>
-        </form>
-        <div class="col-md-3 text-start">
-            <h5 class="mb-0">@sum.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("fr-FR"))</h5>
+@if (sum > 0)
+{
+    <div class="row align-items-center mb-4 py-3" style="border-bottom: 1px solid #ccc;">
+        <div class="d-flex align-items-center justify-content-end gap-2">
+            <form asp-controller="Orders" asp-action="Place" method="post" class="m-0">
+                <button type="submit" class="btn btn-success btn-square">
+                    Place an order
+                </button>
+            </form>
+            <div class="col-md-3 text-start">
+                <h5 class="mb-0">@sum.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("fr-FR"))</h5>
+            </div>
         </div>
     </div>
-</div>
+}
